@@ -1,0 +1,157 @@
+You are a senior frontend architect. Build a modern, clean, scalable React application using React + TypeScript + TailwindCSS with reusable components and modular architecture.
+The application is a 3D GIS viewer using CesiumJS (open-source version, NOT Cesium Ion).
+Follow best frontend practices, component reusability, folder separation, and maintainable architecture.
+Technical Stack
+React (latest) not next
+TypeScript
+TailwindCSS
+CesiumJS (open source)
+Vite for build
+No Cesium Ion dependency
+Functional components with hooks
+Clean component structure
+Application Requirements
+
+1. Cesium Map Integration
+   Integrate CesiumJS inside a dedicated Map component.
+   Requirements:
+   Use OpenStreetMap imagery tiles
+   Disable Cesium Ion
+   Configure Cesium viewer properly
+   Viewer should fill remaining screen space
+   Example imagery provider:
+   OpenStreetMap standard tiles.
+   Cesium viewer should have:
+   timeline disabled
+   animation disabled
+   base layer picker disabled
+   fullscreen button enabled
+   navigation controls enabled
+2. Application Layout
+   Use a dashboard layout:
+
+---
+
+## | Header |
+
+| Sidebar | Slide Panel | Map Viewer |
+| Icons | (dynamic) | |
+| | | |
+
+---
+
+3. Header
+   Create a Header component with:
+   Left side:
+   Application name
+   Right side:
+   Buttons
+   User profile dropdown
+   Profile dropdown should include:
+   Profile
+   Settings
+   Logout
+   Design should look modern and minimal like SaaS dashboards.
+4. Left Sidebar
+   Create a vertical sidebar with icons only.
+   Example icons:
+   Layers
+   Search
+   Analytics
+   Settings
+   Requirements:
+   Fixed width
+   Icons centered
+   Hover effect
+   Active state
+   Tooltip on hover
+   Use Heroicons or Lucide icons.
+5. Sliding Panel
+   When an icon in sidebar is clicked:
+   A panel slides in from the left.
+   Panel properties:
+   Width: 20–25% of screen
+   Smooth animation
+   Overlay style
+   Rounded edges
+   Clean UI
+   Close button
+   Use Tailwind transitions.
+   Panel content should change depending on which icon was clicked.
+   Example:
+   Layers icon → show layer controls
+   Search icon → show search UI
+   Panel should be a reusable component.
+6. Map Component
+   Create a reusable component:
+   MapViewer.tsx
+   Responsibilities:
+   Initialize Cesium viewer
+   Load OSM imagery
+   Manage base layers
+   Expose reference for future layers
+   Viewer should occupy 100% of available space.
+7. Layer Switcher (Google Maps Style)
+   Add a layer switcher button on top right of the map.
+   Style similar to Google Maps layer button.
+   When clicked, show options:
+   Base Layers:
+   OpenStreetMap
+   Satellite (if available)
+   Terrain (optional)
+   Selecting a layer updates Cesium imagery provider.
+8. Folder Structure
+   Follow a clean scalable architecture:
+   src
+   ├── components
+   │ ├── layout
+   │ │ ├── Header.tsx
+   │ │ ├── Sidebar.tsx
+   │ │ └── SlidingPanel.tsx
+   │ │
+   │ ├── map
+   │ │ ├── MapViewer.tsx
+   │ │ └── LayerSwitcher.tsx
+   │
+   ├── hooks
+   │ └── useCesium.ts
+   │
+   ├── types
+   │
+   ├── pages
+   │ └── Dashboard.tsx
+   │
+   ├── App.tsx
+   └── main.tsx 9. UI/UX Expectations
+   The UI must look:
+   modern
+   minimal
+   clean
+   professional
+   smooth animations
+   Use:
+   rounded corners
+   subtle shadows
+   Tailwind spacing
+   transitions
+9. Reusability
+   Create reusable components:
+   IconButton
+   Dropdown
+   Panel
+   MapContainer
+   Avoid duplicated code.
+10. Deliverables
+    Provide:
+    Complete project structure
+    All component code
+    Tailwind setup
+    Cesium integration
+    Layer switcher logic
+    Sliding panel logic
+    Working example
+11. Bonus (if possible)
+    Add:
+    Zustand or Context API for global state
+    Map state management
+    Dark mode support

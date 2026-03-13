@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "3D GIS Viewer"
+version = "1.0.0"
+id = "artifacts/gis-viewer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 22126
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/gis-viewer run dev"
+
+[services.env]
+PORT = "22126"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/gis-viewer", "run", "build"]
+publicDir = "artifacts/gis-viewer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

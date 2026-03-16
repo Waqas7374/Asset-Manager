@@ -1,6 +1,12 @@
 import { useRef, useEffect, useCallback } from "react";
 import type { LayerType } from "@/types";
 
+// Local terrain server URL — set VITE_TERRAIN_URL in .env
+const TERRAIN_URL = import.meta.env.VITE_TERRAIN_URL ?? "http://localhost:8000";
+
+// Default home position (world view)
+const HOME_POSITION = { lon: 0, lat: 20, altitude: 20000000 };
+
 export function useCesium(containerId: string) {
   const viewerRef = useRef<any>(null);
   const initializedRef = useRef(false);
@@ -17,20 +23,36 @@ export function useCesium(containerId: string) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
+      // ── Load local Cesium terrain server ──────────────────────────────
+      // The server must expose a quantized-mesh terrain service at VITE_TERRAIN_URL.
+      // Falls back to EllipsoidTerrainProvider if unreachable.
+      let terrainProvider: any;
+      try {
+        terrainProvider = await Cesium.CesiumTerrainProvider.fromUrl(TERRAIN_URL, {
+          requestWaterMask: false,
+          requestVertexNormals: true,
+        });
+        console.log("[GeoVision] Local terrain loaded from", TERRAIN_URL);
+      } catch (terrainErr) {
+        console.warn("[GeoVision] Local terrain server unreachable — using flat ellipsoid.", terrainErr);
+        terrainProvider = new Cesium.EllipsoidTerrainProvider();
+      }
+
       const viewer = new Cesium.Viewer(container, {
+        terrainProvider,
         imageryProvider: false as any,
         baseLayerPicker: false,
         geocoder: false,
-        homeButton: true,
+        homeButton: false,      // we provide our own
         sceneModePicker: true,
         navigationHelpButton: false,
         animation: false,
         timeline: false,
-        fullscreenButton: true,
+        fullscreenButton: false, // we provide our own
         vrButton: false,
         selectionIndicator: false,
         infoBox: false,
-        creditContainer: document.createElement("div"), // hide credits
+        creditContainer: document.createElement("div"),
       });
 
       // Add OpenStreetMap base layer
@@ -41,12 +63,22 @@ export function useCesium(containerId: string) {
         })
       );
 
-      // Clean up default Cesium widget display
+      // Hide Cesium credit bar
       try {
         (viewer as any).cesiumWidget.creditContainer.style.display = "none";
       } catch {
         // ignore
       }
+
+      // Fly to home on start
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(
+          HOME_POSITION.lon,
+          HOME_POSITION.lat,
+          HOME_POSITION.altitude
+        ),
+        duration: 0,
+      });
 
       initializedRef.current = true;
       viewerRef.current = viewer;
@@ -75,7 +107,6 @@ export function useCesium(containerId: string) {
           );
           break;
         case "satellite":
-          // Use ESRI World Imagery (no key required)
           layers.addImageryProvider(
             new Cesium.UrlTemplateImageryProvider({
               url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -84,7 +115,6 @@ export function useCesium(containerId: string) {
           );
           break;
         case "terrain":
-          // OpenTopoMap — topographic tiles
           layers.addImageryProvider(
             new Cesium.UrlTemplateImageryProvider({
               url: "https://tile.opentopomap.org/{z}/{x}/{y}.png",
@@ -113,6 +143,24 @@ export function useCesium(containerId: string) {
     }
   }, []);
 
+  const flyHome = useCallback(async () => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    try {
+      const Cesium = await import("cesium");
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(
+          HOME_POSITION.lon,
+          HOME_POSITION.lat,
+          HOME_POSITION.altitude
+        ),
+        duration: 1.5,
+      });
+    } catch (err) {
+      console.error("FlyHome error:", err);
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       if (viewerRef.current && !viewerRef.current.isDestroyed()) {
@@ -127,5 +175,5 @@ export function useCesium(containerId: string) {
     };
   }, []);
 
-  return { viewerRef, initViewer, switchLayer, flyTo };
+  return { viewerRef, initViewer, switchLayer, flyTo, flyHome };
 }

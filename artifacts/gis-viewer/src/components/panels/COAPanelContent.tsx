@@ -1,5 +1,7 @@
-import { ArrowLeft, Upload, Search, X, Plus } from "lucide-react";
+import { ArrowLeft, Search, X, Plus } from "lucide-react";
 import { useState } from "react";
+import { useApiLoader } from "@/hooks/useApiLoader";
+import { ApiLoader } from "@/components/ui/ApiLoader";
 
 type Tab = "terrain" | "threat" | "pathfinding";
 
@@ -28,6 +30,7 @@ function TerrainTab() {
   const [layers, setLayers] = useState<DataLayer[]>(INITIAL_DATA_LAYERS);
   const [search, setSearch] = useState("");
   const [selectAll, setSelectAll] = useState(true);
+  const { state: clipState, run: runClip, reset: resetClip } = useApiLoader();
 
   const filtered = layers.filter(l =>
     l.name.toLowerCase().includes(search.toLowerCase())
@@ -114,9 +117,22 @@ function TerrainTab() {
         </div>
 
         {/* Clip button */}
-        <button className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shadow-sm">
-          Clip Selected Layers
+        <button
+          onClick={() => runClip({
+            stages: [
+              { label: "Validating selected layers...", durationMs: 800 },
+              { label: "Clipping raster extents...", durationMs: 1400 },
+              { label: "Reprojecting layers...", durationMs: 1000 },
+              { label: "Finalizing output...", durationMs: 600 },
+            ],
+          })}
+          disabled={clipState.loading}
+          className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm"
+        >
+          {clipState.loading ? "Processing..." : "Clip Selected Layers"}
         </button>
+
+        <ApiLoader state={clipState} onDismiss={resetClip} />
       </div>
     </div>
   );
@@ -274,6 +290,7 @@ function PathFindingTab() {
   const [threatBuffer, setThreatBuffer] = useState("100");
   const [gamma, setGamma] = useState("1.0");
   const [stealthMode, setStealthMode] = useState(false);
+  const { state: pathState, run: runPath, reset: resetPath } = useApiLoader();
 
   return (
     <div className="p-4 space-y-4">
@@ -357,9 +374,23 @@ function PathFindingTab() {
 
       {/* Actions */}
       <div className="space-y-2">
-        <button className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shadow-sm">
-          Compute Tactical Path
+        <button
+          onClick={() => runPath({
+            stages: [
+              { label: "Loading terrain raster...", durationMs: 700 },
+              { label: "Applying threat buffers...", durationMs: 900 },
+              { label: "Running pathfinding algorithm...", durationMs: 1800 },
+              { label: "Rendering route on map...", durationMs: 600 },
+            ],
+          })}
+          disabled={pathState.loading}
+          className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm"
+        >
+          {pathState.loading ? "Computing..." : "Compute Tactical Path"}
         </button>
+
+        <ApiLoader state={pathState} onDismiss={resetPath} />
+
         <button className="w-full py-2 text-sm font-bold text-foreground hover:text-primary transition-colors">
           Clear Points
         </button>

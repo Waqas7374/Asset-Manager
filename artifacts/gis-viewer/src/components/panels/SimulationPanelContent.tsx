@@ -1,5 +1,7 @@
-import { Target, Plus, RotateCcw, Play, Crosshair } from "lucide-react";
+import { Plus, RotateCcw, Play, Crosshair } from "lucide-react";
 import { useState } from "react";
+import { useApiLoader } from "@/hooks/useApiLoader";
+import { ApiLoader } from "@/components/ui/ApiLoader";
 
 const SIMULATORS = [
   "Being 747",
@@ -20,6 +22,7 @@ export function SimulationPanelContent() {
   const [elevation, setElevation] = useState("45");
   const [spread, setSpread] = useState("");
   const [projectile, setProjectile] = useState("");
+  const { state: simState, run: runSim, reset: resetSim } = useApiLoader();
 
   const clearAll = () => {
     setTakeoffSet(false);
@@ -156,10 +159,24 @@ export function SimulationPanelContent() {
       </div>
 
       {/* Execute button */}
-      <button className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#1a3a5c] hover:bg-[#1e4470] text-white font-bold text-sm uppercase tracking-widest transition-colors shadow-md">
+      <button
+        onClick={() => runSim({
+          stages: [
+            { label: "Initializing simulator...", durationMs: 600 },
+            { label: "Calculating trajectory...", durationMs: 1200 },
+            { label: "Rendering projectile path...", durationMs: 1000 },
+            { label: "Running physics engine...", durationMs: 800 },
+            { label: "Applying visual effects...", durationMs: 500 },
+          ],
+        })}
+        disabled={simState.loading}
+        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#1a3a5c] hover:bg-[#1e4470] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm uppercase tracking-widest transition-colors shadow-md"
+      >
         <Play size={14} fill="white" />
-        Execute Simulation
+        {simState.loading ? "Running..." : "Execute Simulation"}
       </button>
+
+      <ApiLoader state={simState} onDismiss={resetSim} />
     </div>
   );
 }

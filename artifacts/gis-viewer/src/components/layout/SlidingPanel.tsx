@@ -4,6 +4,11 @@ import { LayersPanelContent } from "@/components/panels/LayersPanelContent";
 import { SearchPanelContent } from "@/components/panels/SearchPanelContent";
 import { AnalyticsPanelContent } from "@/components/panels/AnalyticsPanelContent";
 import { SettingsPanelContent } from "@/components/panels/SettingsPanelContent";
+import { MappingToolsPanelContent } from "@/components/panels/MappingToolsPanelContent";
+import { AOIPanelContent } from "@/components/panels/AOIPanelContent";
+import { ActiveLayersPanelContent } from "@/components/panels/ActiveLayersPanelContent";
+import { SimulationPanelContent } from "@/components/panels/SimulationPanelContent";
+import { InfoSheetPanelContent } from "@/components/panels/InfoSheetPanelContent";
 import type { SidebarItem } from "@/types";
 
 const PANEL_TITLES: Record<SidebarItem, string> = {
@@ -11,6 +16,11 @@ const PANEL_TITLES: Record<SidebarItem, string> = {
   search: "Search & Navigate",
   analytics: "Analytics",
   settings: "Settings",
+  mapping: "Mapping Tools",
+  aoi: "Area of Interest",
+  "active-layers": "Active Layers",
+  simulation: "Simulation Effects",
+  "info-sheet": "Info Sheet",
 };
 
 export function SlidingPanel() {
@@ -22,6 +32,11 @@ export function SlidingPanel() {
       case "search": return <SearchPanelContent />;
       case "analytics": return <AnalyticsPanelContent />;
       case "settings": return <SettingsPanelContent />;
+      case "mapping": return <MappingToolsPanelContent />;
+      case "aoi": return <AOIPanelContent />;
+      case "active-layers": return <ActiveLayersPanelContent />;
+      case "simulation": return <SimulationPanelContent />;
+      case "info-sheet": return <InfoSheetPanelContent />;
       default: return null;
     }
   };

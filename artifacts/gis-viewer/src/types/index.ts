@@ -7,7 +7,16 @@ export interface MapLayer {
   thumbnail?: string;
 }
 
-export type SidebarItem = "layers" | "search" | "analytics" | "settings";
+export type SidebarItem =
+  | "layers"
+  | "search"
+  | "analytics"
+  | "settings"
+  | "mapping"
+  | "aoi"
+  | "active-layers"
+  | "simulation"
+  | "info-sheet";
 
 export interface AppState {
   activeLayer: LayerType;
